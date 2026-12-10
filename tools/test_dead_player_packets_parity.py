@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Creative item drop from a dead player's inventory screen, before and after body removal."""
+
 import platform
 import subprocess
 import sys
@@ -13,6 +14,7 @@ except ImportError:
 NAME = 'dead-player-packets-parity'
 locator.PROPERTIES = dict(locator.PROPERTIES, gamemode='creative')
 locator.PLAYERS = ['Alice', 'Bob']
+locator.STEP_TICKS = 5
 
 SCRIPT = [
     ('setup', [], [
@@ -26,7 +28,7 @@ SCRIPT = [
     ]),
     ('death', ['kill Bob'], []),
     ('before-removal', [], ['creative-drop Bob -1 minecraft:diamond 1']),
-    *[('wait', [], []) for _ in range(25)],
+    *[('wait', [], []) for _ in range(4)],
     ('after-removal', [], ['creative-drop Bob -1 minecraft:diamond 1']),
     ('cleanup', [], ['spawns Alice off', 'respawn Bob']),
 ]
@@ -37,15 +39,19 @@ def shown(lines):
         line for line in lines
         if len(parts := line.split(' ', 3)) >= 3
         and parts[1] in ('step=before-removal', 'step=after-removal')
-        and parts[2] == 'spawn'
+        and parts[2] in ('spawn', 'swing')
     ]
 
 
 def check(vanilla):
-    before = [l for l in vanilla if 'step=before-removal spawn minecraft:item' in l]
-    after = [l for l in vanilla if 'step=after-removal spawn minecraft:item' in l]
-    if not before or not after:
+    before_spawn = [l for l in vanilla if 'step=before-removal spawn minecraft:item' in l]
+    after_spawn = [l for l in vanilla if 'step=after-removal spawn minecraft:item' in l]
+    before_swing = [l for l in vanilla if 'step=before-removal swing Bob ' in l]
+    after_swing = [l for l in vanilla if 'step=after-removal swing Bob ' in l]
+    if not before_spawn or not after_spawn:
         return 'expected dropped item entity spawns both before and after body removal'
+    if not before_swing or not after_swing:
+        return 'expected observer arm-swing packets both before and after body removal'
     return None
 
 
@@ -53,6 +59,7 @@ def main():
     lock, build, vanilla_server, horizon_server, client = locator.sides(NAME)
     report = build / 'report.json'
     world = locator.generate_world(vanilla_server, build)
+    locator.SCRIPT = SCRIPT
     vanilla_raw = locator.run_side('vanilla', vanilla_server, client, build, world)
     horizon_raw = locator.run_side('horizon', horizon_server, client, build, world)
     errors = [l for l in vanilla_raw + horizon_raw if ' error ' in f' {l} ' or 'disconnected' in l]

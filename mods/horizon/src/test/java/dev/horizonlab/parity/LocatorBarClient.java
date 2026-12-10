@@ -228,8 +228,8 @@ public final class LocatorBarClient {
                     case "creative-drop" -> {
                         String[] a = w[2].split(" ");
                         short slot = Short.parseShort(a[0]);
-                        net.minecraft.resources.ResourceLocation id =
-                            net.minecraft.resources.ResourceLocation.parse(a[1]);
+                        net.minecraft.resources.Identifier id =
+                            net.minecraft.resources.Identifier.parse(a[1]);
                         int count = Integer.parseInt(a[2]);
                         net.minecraft.world.item.Item item =
                             net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id);
@@ -932,6 +932,10 @@ if (ownPoses && p instanceof net.minecraft.network.protocol.game.ClientboundSetE
                         && a.getType() != net.minecraft.world.entity.EntityTypes.PLAYER) {
                         record(String.format(java.util.Locale.ROOT, "spawn %s %.4f %.4f %.4f",
                             net.minecraft.world.entity.EntityType.getKey(a.getType()), a.getX(), a.getY(), a.getZ()));
+                    }
+                    if (spawns && p instanceof net.minecraft.network.protocol.game.ClientboundAnimatePacket anim) {
+                        String who = seen.get(anim.getId());
+                        if (who != null) record("swing " + who + " " + anim.getAction());
                     }
                     if (p instanceof net.minecraft.network.protocol.game.ClientboundAddEntityPacket a
                         && a.getType() == net.minecraft.world.entity.EntityTypes.PLAYER) {
