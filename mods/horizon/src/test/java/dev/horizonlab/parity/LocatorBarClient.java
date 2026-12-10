@@ -225,7 +225,18 @@ public final class LocatorBarClient {
                     case "pickup" -> players.get(w[1]).send(new net.minecraft.network.protocol.game.ServerboundContainerClickPacket(
                         0, 0, Short.parseShort(w[2]), (byte) 0, net.minecraft.world.inventory.ContainerInput.PICKUP,
                         new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>(), net.minecraft.network.HashedStack.EMPTY));
-                    // A stale state requests the server's complete authoritative post-click snapshot.
+                    case "creative-drop" -> {
+                        String[] a = w[2].split(" ");
+                        short slot = Short.parseShort(a[0]);
+                        net.minecraft.resources.ResourceLocation id =
+                            net.minecraft.resources.ResourceLocation.parse(a[1]);
+                        int count = Integer.parseInt(a[2]);
+                        net.minecraft.world.item.Item item =
+                            net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id);
+                        players.get(w[1]).send(
+                            new net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket(
+                                slot, new net.minecraft.world.item.ItemStack(item, count)));
+                    }
                     case "click" -> {
                         String[] a = w[2].split(" ");
                         Player p = players.get(w[1]);
