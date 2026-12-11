@@ -24,13 +24,14 @@ SCRIPT = [
         'fly Bob on',
         'cmd Alice tp @s 0.5 100 0.5',
         'cmd Bob tp @s 2.5 100 0.5',
-        'spawns Alice on',
+        'players on',
+        'spawns on',
     ]),
     ('death', ['kill Bob'], []),
     ('before-removal', [], ['creative-drop Bob -1 minecraft:diamond 1']),
     *[('wait', [], []) for _ in range(4)],
     ('after-removal', [], ['creative-drop Bob -1 minecraft:diamond 1']),
-    ('cleanup', [], ['spawns Alice off', 'respawn Bob']),
+    ('cleanup', [], ['spawns off', 'respawn Bob']),
 ]
 
 
