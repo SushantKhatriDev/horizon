@@ -935,11 +935,11 @@ if (ownPoses && p instanceof net.minecraft.network.protocol.game.ClientboundSetE
                             net.minecraft.world.entity.EntityType.getKey(a.getType()), a.getX(), a.getY(), a.getZ()));
                     }
                     if (spawns && p instanceof net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket swing) {
-                        int sid = swing.getEntityId();
+                        int sid = swing.entityId();
                         String who = seen.get(sid);
                         boolean postRemoval = false;
                         if (who == null) { who = removedSeen.get(sid); postRemoval = (who != null); }
-                        if (who != null) record("swing " + who + (postRemoval ? " post-removal" : "") + " hand=" + swing.getHand() + " anim=" + swing.getAction());
+                        if (who != null) record("swing " + who + (postRemoval ? " post-removal" : "") + " hand=" + swing.hand() + " anim=" + swing.animation());
                     }
                     if (p instanceof net.minecraft.network.protocol.game.ClientboundAddEntityPacket a
                         && a.getType() == net.minecraft.world.entity.EntityTypes.PLAYER) {
