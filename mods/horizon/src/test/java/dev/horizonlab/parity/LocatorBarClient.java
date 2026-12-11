@@ -379,6 +379,7 @@ public final class LocatorBarClient {
         private final java.util.Set<Integer> boatIds = new java.util.HashSet<>();
         private final Map<Integer, String> entityTypes = new java.util.HashMap<>();
         private final Map<Integer, String> seen = new java.util.HashMap<>();
+        private final Map<Integer, String> removedSeen = new java.util.HashMap<>();
         private final Map<Integer, UUID> trackedProfiles = new java.util.HashMap<>();
         private final Object replyLock = new Object();
         private int replies;
@@ -933,9 +934,12 @@ if (ownPoses && p instanceof net.minecraft.network.protocol.game.ClientboundSetE
                         record(String.format(java.util.Locale.ROOT, "spawn %s %.4f %.4f %.4f",
                             net.minecraft.world.entity.EntityType.getKey(a.getType()), a.getX(), a.getY(), a.getZ()));
                     }
-                    if (spawns && p instanceof net.minecraft.network.protocol.game.ClientboundAnimatePacket anim) {
-                        String who = seen.get(anim.getId());
-                        if (who != null) record("swing " + who + " " + anim.getAction());
+                    if (spawns && p instanceof net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket swing) {
+                        int sid = swing.getEntityId();
+                        String who = seen.get(sid);
+                        boolean postRemoval = false;
+                        if (who == null) { who = removedSeen.get(sid); postRemoval = (who != null); }
+                        if (who != null) record("swing " + who + (postRemoval ? " post-removal" : "") + " hand=" + swing.getHand() + " anim=" + swing.getAction());
                     }
                     if (p instanceof net.minecraft.network.protocol.game.ClientboundAddEntityPacket a
                         && a.getType() == net.minecraft.world.entity.EntityTypes.PLAYER) {
@@ -945,7 +949,7 @@ if (ownPoses && p instanceof net.minecraft.network.protocol.game.ClientboundSetE
                     } else if (p instanceof net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket rm) {
                         rm.entityIds().forEach(id -> {
                             String who = seen.remove(id);
-                            if (who != null && players) record("remove " + who);
+                            if (who != null) { removedSeen.put(id, who); if (players) record("remove " + who); }
                         });
                     } else if (p instanceof net.minecraft.network.protocol.game.ClientboundRespawnPacket rs) {
                         if (players) record("respawn " + rs.commonPlayerSpawnInfo().dimension().identifier());

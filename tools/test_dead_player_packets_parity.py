@@ -37,21 +37,21 @@ SCRIPT = [
 def shown(lines):
     return [
         line for line in lines
-        if len(parts := line.split(' ', 3)) >= 3
-        and parts[1] in ('step=before-removal', 'step=after-removal')
-        and parts[2] in ('spawn', 'swing')
+        if len(parts := line.split(" ", 3)) >= 3
+        and ((parts[1] in ("step=before-removal", "step=after-removal") and parts[2] in ("spawn", "swing")) or ("remove Bob" in line))
     ]
 
 
 def check(vanilla):
-    before_spawn = [l for l in vanilla if 'step=before-removal spawn minecraft:item' in l]
-    after_spawn = [l for l in vanilla if 'step=after-removal spawn minecraft:item' in l]
-    before_swing = [l for l in vanilla if 'step=before-removal swing Bob ' in l]
-    after_swing = [l for l in vanilla if 'step=after-removal swing Bob ' in l]
-    if not before_spawn or not after_spawn:
-        return 'expected dropped item entity spawns both before and after body removal'
-    if not before_swing or not after_swing:
-        return 'expected observer arm-swing packets both before and after body removal'
+    before_spawn = [l for l in vanilla if "step=before-removal spawn minecraft:item" in l]
+    after_spawn = [l for l in vanilla if "step=after-removal spawn minecraft:item" in l]
+    before_swing = [l for l in vanilla if "step=before-removal swing Bob " in l]
+    after_swing = [l for l in vanilla if "step=after-removal swing Bob" in l]
+    removed = [l for l in vanilla if "remove Bob" in l]
+    if not before_spawn or not after_spawn: return "expected dropped item entity spawns both before and after body removal"
+    if not removed: return "expected Bob entity removal between before-removal and after-removal drops"
+    if not before_swing: return "expected observer arm-swing packet before body removal"
+    if after_swing: return "expected no observer arm-swing packet after body removal"
     return None
 
 
