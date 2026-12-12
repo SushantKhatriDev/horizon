@@ -241,7 +241,7 @@ impl Game<'_> {
             let Some(g) = host.hub.guest(conn) else {
                 continue;
             };
-            let (id, at, here) = (g.entity_id, g.position, host.hub.here(g) && g.body_present());
+            let (id, at, here) = (g.entity_id, g.position, host.hub.here(g));
             let play = host.play.get_mut(&conn).expect("play");
             let swung = std::mem::take(&mut play.swings) > 0;
             if let (true, true, Some(c)) = (swung, here, play.swing.current) {
